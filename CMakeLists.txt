@@ -41,7 +41,7 @@ else()
   set(QT_MAJOR 5)
   set(DTK_PREFIX Dtk)
 endif()
-find_package(Qt${QT_MAJOR} REQUIRED COMPONENTS Core Gui Widgets DBus Svg)
+find_package(Qt${QT_MAJOR} REQUIRED COMPONENTS Core Gui Widgets DBus Svg LinguistTools)
 
 set(MC_HAVE_DTK OFF)
 if(NOT MC_DTK STREQUAL "OFF")
@@ -65,6 +65,30 @@ target_link_libraries(mc_core PUBLIC Qt${QT_MAJOR}::Core)
 # ---- Application ---------------------------------------------------------
 configure_file(src/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/config.h @ONLY)
 
+# ---- Translations (compiled to .qm and embedded as resources) -----------
+file(GLOB MC_TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/translations/*.ts)
+set_source_files_properties(${MC_TS_FILES} PROPERTIES OUTPUT_LOCATION ${CMAKE_CURRENT_BINARY_DIR}/i18n)
+if(QT_MAJOR EQUAL 6)
+  qt6_add_translation(MC_QM_FILES ${MC_TS_FILES})
+else()
+  qt5_add_translation(MC_QM_FILES ${MC_TS_FILES})
+endif()
+set(MC_I18N_QRC ${CMAKE_CURRENT_BINARY_DIR}/i18n.qrc)
+set(_qrc "<RCC><qresource prefix=\"/i18n\">\n")
+foreach(qm ${MC_QM_FILES})
+  get_filename_component(_n ${qm} NAME)
+  string(APPEND _qrc "  <file alias=\"${_n}\">${qm}</file>\n")
+endforeach()
+string(APPEND _qrc "</qresource></RCC>\n")
+file(WRITE ${MC_I18N_QRC} "${_qrc}")
+set_source_files_properties(${MC_I18N_QRC} PROPERTIES SKIP_AUTORCC ON)
+# Not AUTORCC: this rule knows the .qm files must be compiled first.
+if(QT_MAJOR EQUAL 6)
+  qt6_add_resources(MC_I18N_SRC ${MC_I18N_QRC})
+else()
+  qt5_add_resources(MC_I18N_SRC ${MC_I18N_QRC})
+endif()
+
 add_executable(memory-control
   src/main.cpp
   src/controller.cpp src/controller.h
@@ -83,7 +107,8 @@ add_executable(memory-control
   src/ui/optionsdialog.cpp src/ui/optionsdialog.h
   src/ui/aboutdialog.cpp src/ui/aboutdialog.h
   src/ui/widgets.cpp src/ui/widgets.h
-  data/resources.qrc)
+  data/resources.qrc
+  ${MC_I18N_SRC})
 target_include_directories(memory-control PRIVATE src ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(memory-control PRIVATE mc_core
   Qt${QT_MAJOR}::Widgets Qt${QT_MAJOR}::DBus Qt${QT_MAJOR}::Svg)

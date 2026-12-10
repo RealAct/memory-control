@@ -1,0 +1,73 @@
+name: packages
+
+# Builds the .deb natively on each target distribution, so its dependencies use
+# that distribution's package names (a .deb built on Ubuntu 24.04 asks for its
+# "t64" libraries, which Deepin and Debian 12 do not have).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: deb (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: deepin-23
+            image: linuxdeepin/deepin:23
+          - target: deepin-25
+            image: linuxdeepin/deepin:25
+          - target: debian-12
+            image: debian:bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential devscripts debhelper cmake pkgconf \
+            qtbase5-dev libqt5svg5-dev qttools5-dev qttools5-dev-tools libdtkwidget-dev
+      - name: Build package
+        run: dpkg-buildpackage -us -uc -b
+      - name: Show package metadata
+        run: dpkg-deb -I ../memory-control_*.deb
+      - name: Install and smoke-test the package
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ../memory-control_*.deb
+          test -x /usr/libexec/memory-control/memory-control-helper
+          rc=0; /usr/libexec/memory-control/memory-control-helper bogus || rc=$?
+          test "$rc" -eq 2  # rejects unknown commands
+          su nobody -s /bin/sh -c 'QT_QPA_PLATFORM=offscreen memory-control --version'
+      - name: Collect package
+        run: |
+          mkdir dist
+          for f in ../memory-control_*.deb; do mv "$f" "dist/$(basename "${f%.deb}")_${{ matrix.target }}.deb"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memory-control-${{ matrix.target }}
+          path: dist/*.deb
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: deb
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.deb --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

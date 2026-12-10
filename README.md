@@ -33,6 +33,15 @@ from a clean, Deepin-style window, the system tray, or a live gauge right on the
 Screenshots are from a headless test session without a compositor or icon theme; on Deepin the
 window is translucent with blur and app icons come from the system theme.
 
+## Languages
+
+The app follows the system language. English and **Spanish** are included; the desktop entry
+and the polkit password prompt are translated too. To add a language, copy
+`translations/memory-control_es.ts`, rename it for the new locale (for example
+`memory-control_fr.ts`), translate it with Qt Linguist, and rebuild: every `translations/*.ts`
+is compiled and embedded automatically. Refresh the source strings with
+`lupdate -no-obsolete -locations none src -ts translations/*.ts`.
+
 ## Lightweight by design
 
 - Native C++/Qt Widgets: no web engine, no QML, no scripting runtime.
@@ -93,7 +102,7 @@ is installed, the Disk Cleanup page says so and the buttons explain what is miss
 Deepin 23 / Debian 12 / Ubuntu 22.04 or newer:
 
 ```sh
-sudo apt install build-essential cmake qtbase5-dev libqt5svg5-dev libdtkwidget-dev
+sudo apt install build-essential cmake qtbase5-dev libqt5svg5-dev qttools5-dev qttools5-dev-tools libdtkwidget-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=libexec
 cmake --build build -j
 ctest --test-dir build      # run as a normal user
@@ -108,9 +117,17 @@ Options:
 | `MC_QT6` | `OFF` | Build against Qt 6 (and DTK 6 when found) instead of Qt 5. |
 | `MC_BUILD_TESTS` | `ON` | Build the unit tests. |
 
-Qt 6 without DTK: `sudo apt install qt6-base-dev qt6-svg-dev` and add `-DMC_QT6=ON`.
+Qt 6 without DTK: `sudo apt install qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools` and add `-DMC_QT6=ON`.
 
 ### Debian package
+
+Ready-made packages for **Deepin 23**, **Deepin 25** and **Debian 12** are built by the
+`packages` workflow on every push to `main` (Actions → packages → Artifacts), and attached to a
+GitHub release when a `v*` tag is pushed. Install the one matching your system with
+`sudo apt install ./memory-control_<version>_amd64_<target>.deb`. A package built on one
+distribution generally won't install on another, because library package names differ.
+
+To build one yourself, on the system you want to install it on:
 
 ```sh
 sudo apt install devscripts debhelper
