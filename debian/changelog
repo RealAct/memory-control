@@ -1,3 +1,16 @@
+memory-control (0.2.3) unstable; urgency=medium
+
+  * Overview: show the physical RAM installed (from the firmware's memory
+    module list that udev keeps) next to the usable amount the kernel
+    reports.
+  * Disk Cleanup: the page scrolls instead of squashing the tool cards, so
+    icons and descriptions are no longer cut off.
+  * Roomier pill buttons that never shrink below their text.
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 22:00:00 +0000
+
 memory-control (0.2.2) unstable; urgency=medium
 
   * Show the live RAM icon on Deepin's dock, which only draws the icon of

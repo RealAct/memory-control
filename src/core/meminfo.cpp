@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Eli Linares
 #include "meminfo.h"
 
+#include <QHash>
+
 #include <QFile>
 #include <QList>
 
@@ -114,4 +116,36 @@ MemPressure parsePressure(const QByteArray &text)
 MemPressure readPressure(const QString &path)
 {
     return parsePressure(readProcFile(path));
+}
+
+quint64 parseInstalledRam(const QByteArray &udevData)
+{
+    QHash<QByteArray, QByteArray> props;
+    for (const QByteArray &line : udevData.split('\n')) {
+        if (!line.startsWith("E:"))
+            continue;
+        const QByteArray kv = line.mid(2).trimmed();
+        const int eq = kv.indexOf('=');
+        if (eq > 0 && kv.startsWith("MEMORY_DEVICE_"))
+            props.insert(kv.left(eq), kv.mid(eq + 1).trimmed());
+    }
+    quint64 bytes = 0;
+    for (auto it = props.cbegin(); it != props.cend(); ++it) {
+        const QByteArray &key = it.key();
+        if (!key.endsWith("_SIZE"))
+            continue;
+        const QByteArray prefix = key.left(key.size() - 4); // "MEMORY_DEVICE_<n>_"
+        if (props.value(prefix + "PRESENT", "1") == "0")
+            continue;
+        bool ok = false;
+        const quint64 v = it.value().toULongLong(&ok);
+        if (ok && v < (quint64(1) << 50)) // ignore absurd values (> 1 PiB per module)
+            bytes += v;
+    }
+    return bytes / 1024;
+}
+
+quint64 installedRam(const QString &path)
+{
+    return parseInstalledRam(readProcFile(path, 256 * 1024));
 }

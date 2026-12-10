@@ -13,6 +13,7 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPainter>
+#include <QScrollArea>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -144,6 +145,19 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
         auto *wl = new QVBoxLayout(wrap);
         wl->setContentsMargins(24, 20, 24, 24);
         wl->addWidget(w);
+        if (w == m_disk) {
+            // The tool cards need their full height: scroll rather than squash them
+            // when the window is short or the system font is large.
+            auto *scroll = new QScrollArea;
+            scroll->setWidget(wrap);
+            scroll->setWidgetResizable(true);
+            scroll->setFrameShape(QFrame::NoFrame);
+            scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            scroll->viewport()->setAutoFillBackground(false);
+            wrap->setAutoFillBackground(false);
+            m_stack->addWidget(scroll);
+            continue;
+        }
         m_stack->addWidget(wrap);
     }
     h->addWidget(m_stack, 1);

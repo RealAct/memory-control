@@ -42,11 +42,19 @@ OverviewPage::OverviewPage(MemoryMonitor *monitor, QWidget *parent)
     m_appRow = new LegendRow(tr("App memory"));
     m_cacheRow = new LegendRow(tr("Cached files"));
     m_freeRow = new LegendRow(tr("Free"));
-    m_totalRow = new LegendRow(tr("Installed"));
+    m_usableRow = new LegendRow(tr("Usable"));
+    m_usableRow->setToolTip(tr("Memory the system can use: the installed RAM minus what the firmware, "
+                               "the kernel and built-in graphics reserve at startup."));
+    m_installed = installedRam();
+    if (m_installed) {
+        m_installedRow = new LegendRow(tr("Installed"));
+        m_installedRow->setToolTip(tr("Total size of the memory modules in this computer."));
+    }
     m_appRow->setToolTip(tr("Memory used by running apps and the system. It cannot be reclaimed without closing apps."));
     m_cacheRow->setToolTip(tr("Recently used files kept in RAM to speed things up. Linux gives this memory back automatically when apps need it."));
-    for (LegendRow *r : {m_appRow, m_cacheRow, m_freeRow, m_totalRow})
-        info->addWidget(r);
+    for (LegendRow *r : {m_appRow, m_cacheRow, m_freeRow, m_usableRow, m_installedRow})
+        if (r)
+            info->addWidget(r);
     info->addSpacing(6);
     m_swapRow = new LegendRow(tr("Swap used"));
     info->addWidget(m_swapRow);
@@ -116,7 +124,12 @@ void OverviewPage::refresh()
     m_appRow->setValue(Format::kib(m.appMemory()), t->levelColor(m.usedFraction()));
     m_cacheRow->setValue(Format::kib(m.cache()), t->cacheColor());
     m_freeRow->setValue(Format::kib(m.free), t->freeColor());
-    m_totalRow->setValue(Format::kib(m.total), Qt::transparent);
+    m_usableRow->setValue(Format::kib(m.total), Qt::transparent);
+    if (m_installedRow) {
+        // Whole sizes ("32 GB") read better than "32.0 GB".
+        const bool whole = m_installed % (1024 * 1024) == 0;
+        m_installedRow->setValue(Format::kib(m_installed, whole ? 0 : 1), Qt::transparent);
+    }
     if (m.swapTotal) {
         m_swapRow->setValue(tr("%1 of %2").arg(Format::kib(m.swapUsed()), Format::kib(m.swapTotal)), t->swapColor());
         m_swapBar->setFraction(m.swapFraction(), t->swapColor());

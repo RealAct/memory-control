@@ -320,7 +320,7 @@ QSize PillButton::sizeHint() const
     QFont f = font();
     if (m_kind == Primary || isCheckable()) f.setBold(true);
     const QFontMetrics fm(f);
-    return {fm.horizontalAdvance(text()) + (m_kind == Primary ? 48 : 28), fm.height() + (m_kind == Primary ? 18 : 12)};
+    return {fm.horizontalAdvance(text()) + (m_kind == Primary ? 48 : 44), fm.height() + (m_kind == Primary ? 18 : 16)};
 }
 
 void PillButton::enterEvent(EnterEvent *e) { m_hover = true; update(); QAbstractButton::enterEvent(e); }

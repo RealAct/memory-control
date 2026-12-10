@@ -45,6 +45,22 @@ private slots:
         QCOMPARE(m.used(), 0ull);
     }
 
+    void parsesInstalledRam()
+    {
+        const QByteArray udev = "I:123\n"
+                                "E:MEMORY_ARRAY_NUM_DEVICES=4\n"
+                                "E:MEMORY_DEVICE_0_SIZE=17179869184\n"
+                                "E:MEMORY_DEVICE_0_PRESENT=1\n"
+                                "E:MEMORY_DEVICE_1_PRESENT=0\n"
+                                "E: MEMORY_DEVICE_2_SIZE=17179869184\n"
+                                "E:MEMORY_DEVICE_3_SIZE=8589934592\n"
+                                "E:MEMORY_DEVICE_3_PRESENT=0\n"
+                                "E:MEMORY_DEVICE_4_SIZE=junk\n";
+        QCOMPARE(parseInstalledRam(udev), 32ull * 1024 * 1024);
+        QCOMPARE(parseInstalledRam(""), 0ull);
+        QCOMPARE(installedRam(QStringLiteral("/nonexistent")), 0ull);
+    }
+
     void readsLiveMeminfo()
     {
         const MemInfo m = readMemInfo();

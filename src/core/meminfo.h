@@ -46,5 +46,13 @@ MemInfo readMemInfo(const QString &path = QStringLiteral("/proc/meminfo"));
 MemPressure parsePressure(const QByteArray &text);
 MemPressure readPressure(const QString &path = QStringLiteral("/proc/pressure/memory"));
 
+// Physical RAM installed, in KiB, summed from the memory modules that systemd's
+// udev reads from the firmware (SMBIOS) and stores, world-readable, in
+// /run/udev/data/+dmi:id as MEMORY_DEVICE_<n>_SIZE. MemTotal is less than this:
+// the firmware, the kernel and built-in graphics reserve part of it at boot.
+// Returns 0 when it is not known (no udev data, a VM, an old systemd).
+quint64 parseInstalledRam(const QByteArray &udevData);
+quint64 installedRam(const QString &path = QStringLiteral("/run/udev/data/+dmi:id"));
+
 // Reads a small /proc or /sys file in one go (their stat size is 0, so QFile::size is useless).
 QByteArray readProcFile(const QString &path, qint64 maxBytes = 64 * 1024);

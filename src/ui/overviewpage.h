@@ -32,7 +32,8 @@ private:
     MemoryMonitor *m_monitor;
     RingGauge *m_gauge;
     HistoryGraph *m_graph;
-    LegendRow *m_appRow, *m_cacheRow, *m_freeRow, *m_totalRow;
+    LegendRow *m_appRow, *m_cacheRow, *m_freeRow, *m_usableRow, *m_installedRow = nullptr;
+    quint64 m_installed = 0; // physical RAM in KiB, 0 if unknown
     LegendRow *m_swapRow;
     UsageBar *m_swapBar;
     Badge *m_pressure;
