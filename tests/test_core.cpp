@@ -112,13 +112,21 @@ private slots:
 
     void signalsOwnChildButNotARecycledPid()
     {
+        int ready[2];
+        QVERIFY(pipe(ready) == 0);
         const pid_t child = fork();
         if (child == 0) {
             std::signal(SIGTERM, SIG_DFL); // QtTest installs its own handler
+            const char c = 1;
+            (void)!write(ready[1], &c, 1); // tell the parent the default handler is back
             pause();
             _exit(0);
         }
         QVERIFY(child > 0);
+        close(ready[1]);
+        char c = 0;
+        QCOMPARE(read(ready[0], &c, 1), ssize_t(1)); // don't signal before the child is ready
+        close(ready[0]);
         ProcessInfo p;
         p.pid = child;
         p.uid = getuid();
