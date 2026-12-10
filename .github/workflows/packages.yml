@@ -44,7 +44,8 @@ jobs:
         run: |
           DEBIAN_FRONTEND=noninteractive apt-get install -y ../memory-control_*.deb
           test -x /usr/libexec/memory-control/memory-control-helper
-          /usr/libexec/memory-control/memory-control-helper bogus; test $? -eq 2
+          rc=0; /usr/libexec/memory-control/memory-control-helper bogus || rc=$?
+          test "$rc" -eq 2  # rejects unknown commands
           su nobody -s /bin/sh -c 'QT_QPA_PLATFORM=offscreen memory-control --version'
       - name: Collect package
         run: |
