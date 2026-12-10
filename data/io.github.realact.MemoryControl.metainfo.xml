@@ -25,6 +25,11 @@
   <url type="contact">https://realact.net</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.4" date="2026-12-10">
+      <description>
+        <p>The window sizes itself to fit each tab, the sidebar sits in a rounded card, and installed RAM is no longer counted twice on newer computers.</p>
+      </description>
+    </release>
     <release version="0.2.3" date="2026-12-10">
       <description>
         <p>Shows the physical RAM installed next to the usable amount, keeps the Disk Cleanup cards from being cut off and gives the Open buttons more room.</p>

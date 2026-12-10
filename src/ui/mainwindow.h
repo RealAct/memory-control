@@ -43,6 +43,7 @@ protected:
     void showEvent(QShowEvent *e) override;
     void hideEvent(QHideEvent *e) override;
     void changeEvent(QEvent *e) override;
+    bool eventFilter(QObject *o, QEvent *e) override;
 
 private:
     QStackedWidget *m_stack;
@@ -50,5 +51,15 @@ private:
     AppsPage *m_apps;
     DiskPage *m_disk;
     SidebarButton *m_nav[3];
+    QWidget *m_content[3] = {};   // what each page needs room for (inside any scroll area)
+    QWidget *m_sideBox = nullptr; // the sidebar card with its margins
+    bool m_fitQueued = false;
+    bool m_fitShrink = false;
+
+    // Sizes the window to the current page: grows it until everything shows and,
+    // when allowShrink (on a tab switch), shrinks it back to just fit.
+    void queueFit(bool allowShrink);
+    void fitToContent(bool allowShrink);
+    int pageHeight(Page p) const;
     std::function<bool()> m_closeHandler;
 };

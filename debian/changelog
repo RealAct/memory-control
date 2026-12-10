@@ -1,3 +1,16 @@
+memory-control (0.2.4) unstable; urgency=medium
+
+  * The main window fits its height to the tab shown: it grows until
+    everything (such as the Free Up Memory button) shows and shrinks back
+    when switching to a shorter tab. It can still be enlarged by hand.
+  * Sidebar drawn as a rounded card like the rest of the window.
+  * Installed RAM: count each memory module once (newer firmware also
+    reports volatile and logical sizes for the same module).
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 23:00:00 +0000
+
 memory-control (0.2.3) unstable; urgency=medium
 
   * Overview: show the physical RAM installed (from the firmware's memory

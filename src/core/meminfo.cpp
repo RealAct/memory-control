@@ -3,6 +3,7 @@
 #include "meminfo.h"
 
 #include <QHash>
+#include <algorithm>
 
 #include <QFile>
 #include <QList>
@@ -131,8 +132,13 @@ quint64 parseInstalledRam(const QByteArray &udevData)
     }
     quint64 bytes = 0;
     for (auto it = props.cbegin(); it != props.cend(); ++it) {
+        // Only MEMORY_DEVICE_<n>_SIZE: newer firmware also reports
+        // _VOLATILE_SIZE, _LOGICAL_SIZE... for the same module, which must not add up.
         const QByteArray &key = it.key();
         if (!key.endsWith("_SIZE"))
+            continue;
+        const QByteArray num = key.mid(14, key.size() - 14 - 5); // between "MEMORY_DEVICE_" and "_SIZE"
+        if (num.isEmpty() || !std::all_of(num.cbegin(), num.cend(), [](char c) { return c >= '0' && c <= '9'; }))
             continue;
         const QByteArray prefix = key.left(key.size() - 4); // "MEMORY_DEVICE_<n>_"
         if (props.value(prefix + "PRESENT", "1") == "0")
