@@ -25,6 +25,11 @@
   <url type="contact">https://realact.net</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-12-10">
+      <description>
+        <p>Fixes the See all button on the Overview, polishes the About window and the sidebar icons.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-10">
       <description>
         <p>Automatic memory cleanup every 1 to 30 minutes with optional notifications, a Credits tab in About, and a fix for a crash when opening Disk Cleanup.</p>

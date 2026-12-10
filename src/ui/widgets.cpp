@@ -259,9 +259,22 @@ void LegendRow::setValue(const QString &value, const QColor &dot)
     update();
 }
 
+void LegendRow::setLabel(const QString &label)
+{
+    if (label == m_label)
+        return;
+    m_label = label;
+    update();
+}
+
 QSize LegendRow::sizeHint() const
 {
     return {200, fontMetrics().height() + 10};
+}
+
+QSize LegendRow::minimumSizeHint() const
+{
+    return {80, fontMetrics().height() + 4};
 }
 
 void LegendRow::paintEvent(QPaintEvent *)
@@ -305,7 +318,7 @@ void PillButton::setBusy(bool busy)
 QSize PillButton::sizeHint() const
 {
     QFont f = font();
-    if (m_kind == Primary) f.setBold(true);
+    if (m_kind == Primary || isCheckable()) f.setBold(true);
     const QFontMetrics fm(f);
     return {fm.horizontalAdvance(text()) + (m_kind == Primary ? 48 : 28), fm.height() + (m_kind == Primary ? 18 : 12)};
 }
@@ -322,7 +335,9 @@ void PillButton::paintEvent(QPaintEvent *)
     const qreal rad = qMin<qreal>(r.height() / 2, Theme::SmallRadius + 4);
 
     QColor bg, fg;
-    if (m_kind == Primary) {
+    // A checkable pill (segmented control) looks primary while checked.
+    const bool primary = m_kind == Primary || (isCheckable() && isChecked());
+    if (primary) {
         QColor a = t->accent();
         QLinearGradient g(r.topLeft(), r.bottomLeft());
         QColor a1 = isDown() ? a.darker(115) : (m_hover ? a.lighter(110) : a);
@@ -346,7 +361,7 @@ void PillButton::paintEvent(QPaintEvent *)
         p.drawRoundedRect(r.adjusted(1, 1, -1, -1), rad, rad);
     }
     QFont f = font();
-    if (m_kind == Primary) f.setBold(true);
+    if (primary) f.setBold(true);
     p.setFont(f);
     p.setPen(fg);
     p.drawText(r, Qt::AlignCenter, m_busy ? tr("Working…") : text());
@@ -363,6 +378,12 @@ SidebarButton::SidebarButton(const QString &iconResource, const QString &text, Q
     setAutoExclusive(true);
     setCursor(Qt::PointingHandCursor);
     connect(Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
+}
+
+QSize SidebarButton::sizeHint() const
+{
+    // icon margin + icon + gap + text + right padding; taller with bigger fonts
+    return {14 + 18 + 10 + fontMetrics().horizontalAdvance(text()) + 16, qMax(40, fontMetrics().height() + 18)};
 }
 
 void SidebarButton::enterEvent(EnterEvent *e) { m_hover = true; update(); QAbstractButton::enterEvent(e); }

@@ -19,16 +19,8 @@
         <translation>Vigila tu memoria RAM, mira qué aplicaciones la usan y libérala cuando lo necesites. Hecha para Deepin y otros escritorios basados en Debian.</translation>
     </message>
     <message>
-        <source>Project page</source>
-        <translation>Página del proyecto</translation>
-    </message>
-    <message>
         <source>Licensed under the GNU GPL, version 3 or later.</source>
         <translation>Con licencia GNU GPL, versión 3 o posterior.</translation>
-    </message>
-    <message>
-        <source>Created by %1 for %2</source>
-        <translation>Creado por %1 para %2</translation>
     </message>
     <message>
         <source>About</source>

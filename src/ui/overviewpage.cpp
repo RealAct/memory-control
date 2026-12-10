@@ -137,24 +137,17 @@ void OverviewPage::refresh()
 
 void OverviewPage::refreshTopApps()
 {
-    // Reuse rows: at most five, created once.
+    // Five rows, created once and only relabelled afterwards. (Swapping row widgets
+    // in and out of the layout left a stray, unmanaged row on top of the card that
+    // swallowed clicks on "See all".)
     const QVector<AppGroup> &apps = m_monitor->apps();
-    while (m_topLayout->count() < 5) {
-        auto *row = new LegendRow(QString());
-        m_topLayout->addWidget(row);
-    }
+    while (m_topLayout->count() < 5)
+        m_topLayout->addWidget(new LegendRow(QString()));
     const Theme *t = Theme::instance();
     for (int i = 0; i < 5; ++i) {
         auto *row = static_cast<LegendRow *>(m_topLayout->itemAt(i)->widget());
         if (i < apps.size()) {
-            // LegendRow keeps its label; recreate cheaply when the app at this rank changes.
-            if (row->property("key").toString() != apps[i].key) {
-                auto *nr = new LegendRow(apps[i].title);
-                nr->setProperty("key", apps[i].key);
-                m_topLayout->replaceWidget(row, nr);
-                row->deleteLater();
-                row = nr;
-            }
+            row->setLabel(apps[i].title);
             const int n = apps[i].processes.size();
             row->setToolTip((n == 1 ? tr("1 process") : tr("%1 processes").arg(n)));
             row->setValue(Format::kib(apps[i].memKiB), i == 0 ? t->accent() : t->cacheColor());

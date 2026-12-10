@@ -1,3 +1,15 @@
+memory-control (0.2.1) unstable; urgency=medium
+
+  * Fix "See all" (Ver todas) on the Overview not opening the Apps page.
+  * About window: centered About/Credits switch, icon no longer cut off,
+    author and community link on separate lines, project link removed.
+  * Bigger Overview icon in the sidebar; sidebar widens for longer
+    translations and larger fonts.
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 20:00:00 +0000
+
 memory-control (0.2.0) unstable; urgency=medium
 
   * Automatic memory cleanup every 1, 5, 10, 15, 20, 25 or 30 minutes, with

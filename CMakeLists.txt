@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(memory-control VERSION 0.2.0 LANGUAGES C CXX
+project(memory-control VERSION 0.2.1 LANGUAGES C CXX
         DESCRIPTION "Lightweight RAM monitor and control app for Deepin and Debian-based desktops")
 
 set(CMAKE_CXX_STANDARD 17)
