@@ -83,7 +83,7 @@ jobs:
       - name: Decide the release tag
         id: v
         run: |
-          version="$(dpkg-parsechangelog -S Version)"
+          version="$(head -n1 debian/changelog | sed -E 's/^[^(]*\(([^)]+)\).*/\1/')"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
           elif git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
