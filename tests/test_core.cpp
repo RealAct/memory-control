@@ -51,6 +51,8 @@ private slots:
                                 "E:MEMORY_ARRAY_NUM_DEVICES=4\n"
                                 "E:MEMORY_DEVICE_0_SIZE=17179869184\n"
                                 "E:MEMORY_DEVICE_0_PRESENT=1\n"
+                                "E:MEMORY_DEVICE_0_VOLATILE_SIZE=17179869184\n"
+                                "E:MEMORY_DEVICE_0_LOGICAL_SIZE=17179869184\n"
                                 "E:MEMORY_DEVICE_1_PRESENT=0\n"
                                 "E: MEMORY_DEVICE_2_SIZE=17179869184\n"
                                 "E:MEMORY_DEVICE_3_SIZE=8589934592\n"

@@ -13,6 +13,8 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPainter>
+#include <QScreen>
+#include <QTimer>
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QVBoxLayout>
@@ -57,10 +59,11 @@ protected:
     {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        const bool dark = Theme::instance()->isDark();
-        p.fillRect(rect(), dark ? QColor(255, 255, 255, 8) : QColor(255, 255, 255, 90));
-        p.setPen(Theme::instance()->cardBorder());
-        p.drawLine(rect().topRight(), rect().bottomRight());
+        // Same rounded card as the content on the right.
+        const Theme *t = Theme::instance();
+        p.setPen(QPen(t->cardBorder(), 1));
+        p.setBrush(t->card());
+        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), Theme::Radius - 4, Theme::Radius - 4);
     }
 };
 }
@@ -69,8 +72,8 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
     : MainWindowBase(parent)
 {
     setWindowTitle(tr("Memory Control"));
-    setMinimumSize(860, 580);
-    resize(940, 640);
+    setMinimumWidth(860);
+    resize(940, 640); // the height is then fitted to the page shown
 
 #ifdef MC_WITH_DTK
     titlebar()->setIcon(DockIcon::plainIcon());
@@ -101,7 +104,7 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
     // ---- Sidebar ----
     auto *side = new Sidebar;
     auto *sv = new QVBoxLayout(side);
-    sv->setContentsMargins(12, 18, 12, 16);
+    sv->setContentsMargins(10, 16, 10, 12);
     sv->setSpacing(4);
     auto *brand = new QHBoxLayout;
     auto *logo = new QLabel;
@@ -133,7 +136,11 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
         if (qobject_cast<SidebarButton *>(w) || qobject_cast<QLabel *>(w))
             sideW = qMax(sideW, w->sizeHint().width() + 24 + (qobject_cast<QLabel *>(w) ? 40 : 0));
     side->setFixedWidth(qMin(sideW, 280));
-    h->addWidget(side);
+    m_sideBox = new QWidget;
+    auto *sb = new QVBoxLayout(m_sideBox);
+    sb->setContentsMargins(20, 20, 0, 24); // lines up with the cards on the right
+    sb->addWidget(side);
+    h->addWidget(m_sideBox);
 
     // ---- Pages ----
     m_stack = new QStackedWidget;
@@ -143,11 +150,14 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
     for (QWidget *w : {static_cast<QWidget *>(m_overview), static_cast<QWidget *>(m_apps), static_cast<QWidget *>(m_disk)}) {
         auto *wrap = new QWidget;
         auto *wl = new QVBoxLayout(wrap);
-        wl->setContentsMargins(24, 20, 24, 24);
+        wl->setContentsMargins(20, 20, 24, 24);
         wl->addWidget(w);
+        const int idx = m_stack->count();
+        m_content[idx] = wrap;
+        wrap->installEventFilter(this); // its size hint changed: make sure it still fits
         if (w == m_disk) {
-            // The tool cards need their full height: scroll rather than squash them
-            // when the window is short or the system font is large.
+            // The window grows to fit this page; the scroll area only matters on a
+            // screen too short for it.
             auto *scroll = new QScrollArea;
             scroll->setWidget(wrap);
             scroll->setWidgetResizable(true);
@@ -173,6 +183,7 @@ void MainWindow::showPage(Page p)
     m_stack->setCurrentIndex(p);
     if (p == Disk)
         m_disk->refresh();
+    queueFit(true);
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
@@ -186,6 +197,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 void MainWindow::showEvent(QShowEvent *e)
 {
     MainWindowBase::showEvent(e);
+    queueFit(true);
     emit visibilityChanged(true);
 }
 
@@ -200,4 +212,66 @@ void MainWindow::changeEvent(QEvent *e)
     MainWindowBase::changeEvent(e);
     if (e->type() == QEvent::WindowStateChange)
         emit visibilityChanged(!isMinimized() && isVisible());
+    else if (e->type() == QEvent::FontChange || e->type() == QEvent::StyleChange)
+        queueFit(true);
+}
+
+bool MainWindow::eventFilter(QObject *o, QEvent *e)
+{
+    // Text changed size (a result message appeared, a longer translation...): grow
+    // if the page no longer fits, but never shrink behind the user's back.
+    if (e->type() == QEvent::LayoutRequest && o == m_content[m_stack->currentIndex()])
+        queueFit(false);
+    return MainWindowBase::eventFilter(o, e);
+}
+
+void MainWindow::queueFit(bool allowShrink)
+{
+    m_fitShrink = m_fitShrink || allowShrink;
+    if (m_fitQueued)
+        return;
+    m_fitQueued = true;
+    QTimer::singleShot(0, this, [this] {
+        m_fitQueued = false;
+        const bool shrink = m_fitShrink;
+        m_fitShrink = false;
+        fitToContent(shrink);
+    });
+}
+
+int MainWindow::pageHeight(Page p) const
+{
+    // The scrolling app list has no natural height: give it the Overview's.
+    if (p == Apps)
+        return pageHeight(Overview);
+    QWidget *w = m_content[p];
+    if (QLayout *l = w->layout())
+        l->activate();
+    const int width = m_stack->width();
+    int h = w->hasHeightForWidth() ? w->heightForWidth(width) : -1; // wrapped text needs its real width
+    if (h <= 0)
+        h = w->sizeHint().height();
+    return qMax(h, w->minimumSizeHint().height());
+}
+
+void MainWindow::fitToContent(bool allowShrink)
+{
+    if (!isVisible() || isMinimized() || isMaximized() || isFullScreen() || m_stack->height() <= 0)
+        return;
+    const int chrome = height() - m_stack->height(); // title bar and margins around the pages
+    int target = chrome + pageHeight(Page(m_stack->currentIndex()));
+    target = qMax(target, height() - m_sideBox->height() + m_sideBox->minimumSizeHint().height());
+    if (QScreen *s = screen())
+        target = qMin(target, s->availableGeometry().height());
+
+    setMinimumSize(860, target); // can be made bigger by hand, never squashed
+    if (height() < target || (allowShrink && height() > target)) {
+        resize(width(), target);
+        // Keep the bottom edge on screen.
+        if (QScreen *s = screen()) {
+            const QRect avail = s->availableGeometry();
+            if (frameGeometry().bottom() > avail.bottom())
+                move(x(), qMax(avail.top(), y() - (frameGeometry().bottom() - avail.bottom())));
+        }
+    }
 }
