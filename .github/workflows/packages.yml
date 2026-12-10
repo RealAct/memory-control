@@ -66,24 +66,42 @@ jobs:
           name: memory-control-${{ matrix.target }}
           path: dist/*.deb
 
+  # Publishes a release with the packages attached:
+  #  * automatically, when a push to main carries a version (debian/changelog)
+  #    that has no tag yet, so merging a version bump is the whole release;
+  #  * or for a vX.Y.Z tag / release made by hand on GitHub.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: deb
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Decide the release tag
+        id: v
+        run: |
+          version="$(head -n1 debian/changelog | sed -E 's/^[^(]*\(([^)]+)\).*/\1/')"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged; nothing to release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/download-artifact@v4
+        if: steps.v.outputs.skip == 'false'
         with:
           path: dist
           merge-multiple: true
       - name: Publish release
+        if: steps.v.outputs.skip == 'false'
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        # Works both for a tag pushed from git (creates the release) and for a
-        # release published on GitHub's Releases page (adds the packages to it).
+          TAG: ${{ steps.v.outputs.tag }}
         run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Memory Control $TAG" --generate-notes
-          gh release upload "$TAG" dist/*.deb --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Memory Control $TAG" --generate-notes
+          gh release upload "$TAG" dist/*.deb --clobber
