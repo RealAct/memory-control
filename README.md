@@ -135,6 +135,15 @@ dpkg-buildpackage -us -uc -b
 sudo apt install ../memory-control_0.1.0_amd64.deb
 ```
 
+### Making a release
+
+1. Bump the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`), `debian/changelog` and the
+   AppStream `<releases>` entry, and merge that to `main`.
+2. On GitHub, open **Releases → Draft a new release**, create the tag `vX.Y.Z` on `main`, and publish.
+   (Pushing the tag with `git push origin vX.Y.Z` works too.)
+3. The `packages` workflow builds the Deepin 23, Deepin 25 and Debian 12 packages and attaches them
+   to the release within a few minutes.
+
 ## Usage
 
 ```

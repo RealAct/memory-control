@@ -9,6 +9,8 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -70,4 +72,10 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.deb --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          TAG: ${{ github.ref_name }}
+        # Works both for a tag pushed from git (creates the release) and for a
+        # release published on GitHub's Releases page (adds the packages to it).
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Memory Control $TAG" --generate-notes
+          gh release upload "$TAG" dist/*.deb --repo "$GITHUB_REPOSITORY" --clobber
