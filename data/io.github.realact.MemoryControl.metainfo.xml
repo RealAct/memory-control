@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Memory Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net -->
 <component type="desktop-application">
   <id>io.github.realact.MemoryControl</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Memory Control</name>
   <summary>Monitor your RAM and free it up</summary>
+  <developer id="net.realact">
+    <name>Eli Linares</name>
+  </developer>
   <description>
     <p>Memory Control shows how your RAM is used, which apps use the most of it, and lets you free up memory in one click.
     It lives in the system tray and can show live RAM usage right on its dock icon.</p>
@@ -18,8 +22,14 @@
   </description>
   <launchable type="desktop-id">io.github.realact.MemoryControl.desktop</launchable>
   <url type="homepage">https://github.com/RealAct/memory-control</url>
+  <url type="contact">https://realact.net</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-10">
+      <description>
+        <p>Automatic memory cleanup every 1 to 30 minutes with optional notifications, a Credits tab in About, and a fix for a crash when opening Disk Cleanup.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-10"/>
   </releases>
 </component>

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #pragma once
 #include "sisterapp.h"
+#include <QPointer>
 #include <QWidget>
 
 class QVBoxLayout;
@@ -21,6 +23,7 @@ signals:
 
 private:
     QVBoxLayout *m_volumes;
+    QPointer<QWidget> m_volumesHost;
     Card *m_banner;
     QLabel *m_bannerText;
 };

@@ -1,0 +1,13 @@
+// Memory Control: created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+//
+// Lets administrators (sudo, wheel or admin group) in an active local session use
+// Memory Control's scheduled cleanup without a password prompt each time. The action
+// only drops clean kernel caches through a helper with a fixed command set.
+// Everyone else is denied, so they never see surprise prompts.
+polkit.addRule(function(action, subject) {
+    if (action.id == "@MC_POLKIT_ID@.auto-free-memory" &&
+        subject.local && subject.active &&
+        (subject.isInGroup("sudo") || subject.isInGroup("wheel") || subject.isInGroup("admin"))) {
+        return polkit.Result.YES;
+    }
+});

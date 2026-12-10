@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "controller.h"
 #include "core/format.h"
 #include "dockicon.h"
@@ -37,14 +38,34 @@ Controller::Controller(QObject *parent)
         if (m_window)
             m_window->overview()->setCleaning(true);
     });
-    connect(m_priv, &Privileged::finished, this, [this](bool ok, qint64 freed, const QString &msg) {
+    m_autoTimer.setTimerType(Qt::VeryCoarseTimer);
+    connect(&m_autoTimer, &QTimer::timeout, this, &Controller::autoFreeMemory);
+
+    connect(m_priv, &Privileged::finished, this,
+            [this](bool ok, qint64 freed, const QString &msg, bool automatic, bool denied) {
         const QString text = ok ? tr("Done. %1 of memory was released.").arg(Format::kib(quint64(freed))) : msg;
         if (m_window) {
             m_window->overview()->setCleaning(false);
-            m_window->overview()->setResult(text, ok);
+            m_window->overview()->setResult(automatic && ok ? tr("Freed automatically. %1 of memory was released.")
+                                                                  .arg(Format::kib(quint64(freed)))
+                                                            : text, ok);
         }
-        if (!m_window || !m_window->isVisible() || m_window->isMinimized())
-            m_notifier->notify(ok ? tr("Memory freed") : tr("Could not free memory"), text, false);
+        if (automatic) {
+            if (ok) {
+                if (m_settings->notifyOnFree())
+                    m_notifier->notify(tr("Memory freed automatically"),
+                                       tr("%1 of memory was released.").arg(Format::kib(quint64(freed))), false);
+            } else if (denied) {
+                // Not allowed for this account: switch it off rather than fail every few minutes.
+                m_settings->setAutoFree(false);
+                m_notifier->notify(tr("Automatic memory cleanup turned off"),
+                                   tr("Your account is not allowed to free memory automatically. "
+                                      "It needs to be an administrator (sudo group)."), false);
+            }
+        } else if (!m_window || !m_window->isVisible() || m_window->isMinimized()) {
+            if (!ok || m_settings->notifyOnFree())
+                m_notifier->notify(ok ? tr("Memory freed") : tr("Could not free memory"), text, false);
+        }
         m_monitor->refresh();
     });
 }
@@ -67,6 +88,13 @@ void Controller::start(bool background)
 void Controller::applySettings()
 {
     m_monitor->setInterval(m_settings->refreshSeconds());
+
+    // Scheduled cleanup. Restart the countdown only when the schedule itself changed.
+    const int autoMs = m_settings->autoFreeMinutes() * 60 * 1000;
+    if (!m_settings->autoFree())
+        m_autoTimer.stop();
+    else if (!m_autoTimer.isActive() || m_autoTimer.interval() != autoMs)
+        m_autoTimer.start(autoMs);
     m_dock->setDynamic(m_settings->dockIcon() == Settings::DockIcon::Dynamic);
     m_dock->update(m_monitor->info().usedFraction());
 
@@ -231,6 +259,12 @@ void Controller::showAbout()
 void Controller::freeMemory()
 {
     m_priv->freeMemory(int(m_settings->cleanLevel()));
+}
+
+void Controller::autoFreeMemory()
+{
+    if (!m_priv->isBusy())
+        m_priv->freeMemory(int(m_settings->cleanLevel()), true);
 }
 
 void Controller::quitApp(const AppGroup &app, bool force)

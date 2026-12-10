@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "config.h"
+#include "credits.h"
 #include "controller.h"
 #include "dockicon.h"
 
@@ -35,6 +37,9 @@ public:
     Controller *controller = nullptr;
 };
 #endif
+
+// Kept in the binary on purpose, so the credit travels with it.
+__attribute__((used)) static const char kCredits[] = "Memory Control. " MC_CREDITS_LINE;
 
 static const char *kObjectPath = "/io/github/realact/MemoryControl";
 

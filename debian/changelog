@@ -1,6 +1,17 @@
+memory-control (0.2.0) unstable; urgency=medium
+
+  * Automatic memory cleanup every 1, 5, 10, 15, 20, 25 or 30 minutes, with
+    an optional notification each time.
+  * About window: author line and a new Credits tab.
+  * Fix a crash when opening the Disk Cleanup page more than once.
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 18:00:00 +0000
+
 memory-control (0.1.0) unstable; urgency=medium
 
   * First release: memory overview, apps by memory, free up memory through
     pkexec, tray icon, live dock icon, alerts and disk cleanup shortcuts.
 
- -- Eli <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 12:00:00 +0000
+ -- Eli Linares <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 12:00:00 +0000

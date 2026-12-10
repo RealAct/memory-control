@@ -14,6 +14,8 @@ from a clean, Deepin-style window, the system tray, or a live gauge right on the
   with names and icons from their `.desktop` files, search, and **Quit** / **Force Quit** for your own apps.
 - **Free Up Memory**: asks the kernel to drop clean caches and compact memory. Standard
   (file cache) or Deep (also dentries and inodes). Goes through polkit, see [Security](#security).
+- **Automatic cleanup**: optionally frees memory on its own every 1, 5, 10, 15, 20, 25 or 30 minutes,
+  with an optional notification each time (Options → Automatic cleanup).
 - **Live dock icon**: the dock icon can show current RAM usage as a gauge that turns orange
   and red as memory fills up, or the plain app icon (Options → Dock icon).
 - **System tray**: current usage at a glance, plus Open, Free Up Memory, Clean Junk Files,
@@ -29,6 +31,10 @@ from a clean, Deepin-style window, the system tray, or a live gauge right on the
 | Apps | Disk cleanup | Options |
 |---|---|---|
 | ![Apps](docs/screenshots/apps.png) | ![Disk cleanup](docs/screenshots/disk-cleanup.png) | ![Options](docs/screenshots/options.png) |
+
+| About | Credits |
+|---|---|
+| ![About](docs/screenshots/about.png) | ![Credits](docs/screenshots/credits.png) |
 
 Screenshots are from a headless test session without a compositor or icon theme; on Deepin the
 window is translucent with blur and app icons come from the system theme.
@@ -70,6 +76,13 @@ is compiled and embedded automatically. Refresh the source strings with
 - Single-instance activation uses the session D-Bus, which only the same user can reach.
 - Built with `-fstack-protector-strong`, `_FORTIFY_SOURCE`, full RELRO, PIE, stack-clash and
   CET protection.
+
+- The scheduled **automatic cleanup** uses a second polkit action,
+  `io.github.realact.memorycontrol.auto-free-memory`, matched on the helper's first argument. It is
+  denied by default, and the bundled rule `/usr/share/polkit-1/rules.d/50-io.github.realact.memorycontrol.rules`
+  allows it without a prompt only for administrators (`sudo`, `wheel` or `admin` group) in an active local
+  session, so nobody gets a password prompt every few minutes. If it is refused, the app switches the
+  option off and says why.
 
 Administrators who want to allow freeing memory without a password can add a polkit rule, for example
 `/etc/polkit-1/rules.d/50-memory-control.rules`:
@@ -140,7 +153,8 @@ sudo apt install ../memory-control_0.1.0_amd64.deb
 1. Bump the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`), `debian/changelog` and the
    AppStream `<releases>` entry, and merge that to `main`.
 2. On GitHub, open **Releases → Draft a new release**, create the tag `vX.Y.Z` on `main`, and publish.
-   (Pushing the tag with `git push origin vX.Y.Z` works too.)
+   (Pushing the tag with `git push origin vX.Y.Z` works too.) The workflow refuses a tag that does not
+   match the version in `debian/changelog`, so a release can't ship the previous version by mistake.
 3. The `packages` workflow builds the Deepin 23, Deepin 25 and Debian 12 packages and attaches them
    to the release within a few minutes.
 
@@ -164,6 +178,11 @@ data/          desktop entry, polkit policy, AppStream metadata, icons, man page
 debian/        Debian packaging
 tests/         unit tests and helper input tests
 ```
+
+## Credits
+
+Created by Eli Linares for [deepinenespañol.org](https://deepinenespañol.org/) ·
+[realact.net](https://realact.net)
 
 ## License
 

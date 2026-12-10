@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #pragma once
 #include "core/processscanner.h"
 #include "sisterapp.h"
 
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 
 class Settings;
 class MemoryMonitor;
@@ -36,6 +38,7 @@ public slots:
     void showOptions();
     void showAbout();
     void freeMemory();
+    void autoFreeMemory();
     void quit();
 
 private:
@@ -57,6 +60,7 @@ private:
     QSystemTrayIcon *m_tray = nullptr;
     QMenu *m_trayMenu = nullptr;
     QAction *m_trayStatus = nullptr;
+    QTimer m_autoTimer;
     bool m_quitting = false;
     bool m_alerted = false;
     int m_aboveCount = 0;

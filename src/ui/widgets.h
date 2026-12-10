@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 // Small custom-painted widgets in the Deepin visual language: rounded,
 // translucent cards, soft accents, no hard borders.
 #pragma once

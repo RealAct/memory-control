@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "autostart.h"
 #include "config.h"
 
@@ -29,7 +30,8 @@ bool Autostart::setEnabled(bool on)
     if (!f.open(QIODevice::WriteOnly))
         return false;
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-    f.write("[Desktop Entry]\n"
+    f.write("# Memory Control: created by Eli Linares for https://deepinenespa\xc3\xb1ol.org/ - https://realact.net\n"
+            "[Desktop Entry]\n"
             "Type=Application\n"
             "Name=Memory Control\n"
             "Exec=memory-control --background\n"

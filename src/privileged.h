@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #pragma once
 #include <QObject>
 #include <QPointer>
@@ -15,14 +16,17 @@ public:
     bool isAvailable() const;
     bool isBusy() const { return m_proc != nullptr; }
     // level must be 1 (page cache) or 3 (page cache + dentries/inodes)
-    void freeMemory(int level);
+    // automatic: the scheduled cleanup, which uses its own polkit action (no prompt).
+    void freeMemory(int level, bool automatic = false);
 
 signals:
     void started();
     // freedKiB is how much MemFree grew; message is empty on success.
-    void finished(bool ok, qint64 freedKiB, const QString &message);
+    // denied is true when polkit refused (not merely an error in the helper).
+    void finished(bool ok, qint64 freedKiB, const QString &message, bool automatic, bool denied);
 
 private:
     QPointer<QProcess> m_proc;
     quint64 m_freeBefore = 0;
+    bool m_automatic = false;
 };

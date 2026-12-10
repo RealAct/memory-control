@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "optionsdialog.h"
 #include "autostart.h"
 #include "dockicon.h"
@@ -13,7 +14,11 @@
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QGuiApplication>
 #include <QRadioButton>
+#include <QScreen>
+#include <QScrollArea>
+#include <QStyle>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -53,8 +58,20 @@ OptionsDialog::OptionsDialog(Settings *s, QWidget *parent)
 {
     setWindowTitle(tr("Options"));
     setWindowIcon(DockIcon::plainIcon());
-    setMinimumWidth(500);
-    auto *root = new QVBoxLayout(this);
+    setMinimumWidth(520);
+    // The sections scroll, so the dialog fits small screens.
+    auto *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    auto *scroll = new QScrollArea;
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->viewport()->setAutoFillBackground(false);
+    auto *content = new QWidget;
+    content->setAutoFillBackground(false);
+    scroll->setWidget(content);
+    outer->addWidget(scroll);
+    auto *root = new QVBoxLayout(content);
     root->setContentsMargins(20, 16, 20, 20);
     root->setSpacing(16);
 
@@ -141,6 +158,43 @@ OptionsDialog::OptionsDialog(Settings *s, QWidget *parent)
     mon->addRow(tr("Free Up Memory"), level);
     root->addWidget(section(tr("Memory"), mon));
 
+    // ---- Automatic cleanup ----
+    auto *autoLay = new QVBoxLayout;
+    auto *autoRow = new QHBoxLayout;
+    auto *autoFree = new QCheckBox(tr("Free up memory automatically every"));
+    autoFree->setChecked(s->autoFree());
+    auto *minutes = new QComboBox;
+    for (int m : Settings::autoFreeChoices())
+        minutes->addItem(m == 1 ? tr("1 minute") : tr("%1 minutes").arg(m), m);
+    minutes->setCurrentIndex(qMax(0, minutes->findData(s->autoFreeMinutes())));
+    minutes->setEnabled(autoFree->isChecked());
+    autoRow->addWidget(autoFree);
+    autoRow->addWidget(minutes);
+    autoRow->addStretch();
+    autoLay->addLayout(autoRow);
+    auto *notify = new QCheckBox(tr("Send a notification each time memory is freed"));
+    notify->setChecked(s->notifyOnFree());
+    autoLay->addWidget(notify);
+    auto *autoHint = makeLabel(tr("Runs in the background without asking for your password. "
+                                  "Your account needs to be an administrator (sudo group)."),
+                               0.9, false, true);
+    autoHint->setWordWrap(true);
+    autoLay->addWidget(autoHint);
+    connect(autoFree, &QCheckBox::toggled, s, &Settings::setAutoFree);
+    connect(autoFree, &QCheckBox::toggled, minutes, &QWidget::setEnabled);
+    connect(minutes, QOverload<int>::of(&QComboBox::currentIndexChanged), s,
+            [s, minutes](int i) { s->setAutoFreeMinutes(minutes->itemData(i).toInt()); });
+    connect(notify, &QCheckBox::toggled, s, &Settings::setNotifyOnFree);
+    // The app can switch this off itself (e.g. when not allowed); keep the box in sync.
+    connect(s, &Settings::changed, autoFree, [s, autoFree, minutes] {
+        if (autoFree->isChecked() != s->autoFree()) {
+            QSignalBlocker b(autoFree);
+            autoFree->setChecked(s->autoFree());
+            minutes->setEnabled(s->autoFree());
+        }
+    });
+    root->addWidget(section(tr("Automatic cleanup"), autoLay));
+
     // ---- Disk cleanup app ----
     auto *disk = new QVBoxLayout;
     auto *diskRow = new QHBoxLayout;
@@ -160,6 +214,11 @@ OptionsDialog::OptionsDialog(Settings *s, QWidget *parent)
     updateSisterStatus();
     root->addWidget(section(tr("Disk cleanup app"), disk));
     root->addStretch();
+
+    const QScreen *screen = parent ? parent->screen() : QGuiApplication::primaryScreen();
+    const int maxH = screen ? screen->availableGeometry().height() - 120 : 640;
+    const int sb = style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+    resize(qMax(560, content->sizeHint().width() + sb + 8), qMin(content->sizeHint().height() + 4, qMax(400, maxH)));
 }
 
 void OptionsDialog::updateSisterStatus()

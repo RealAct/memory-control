@@ -12,9 +12,14 @@ expect 2 free-memory 3 extra
 expect 2 free-memory "3; rm -rf /"
 expect 2 free-memory ../../etc/passwd
 expect 2 drop-caches 3
+expect 2 auto-free-memory
+expect 2 auto-free-memory 2
+expect 2 auto-free-memory 3 extra
+expect 2 auto-free-memoryX 3
 expect 2 --help
 if [ "$(id -u)" -ne 0 ]; then
   expect 3 free-memory 1
   expect 3 free-memory 3
+  expect 3 auto-free-memory 1
 fi
 exit $fail

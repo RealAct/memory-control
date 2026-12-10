@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Memory Control: created by Eli Linares for https://deepinenespañol.org/ - https://realact.net -->
 <policyconfig>
   <vendor>Memory Control</vendor>
   <vendor_url>https://github.com/RealAct/memory-control</vendor_url>
@@ -16,6 +17,23 @@
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">@MC_HELPER_PATH@</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">free-memory</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+  <!-- The scheduled cleanup must never pop up a password prompt every few minutes, so
+       it is denied by default; the bundled rule allows it for administrators. -->
+  <action id="@MC_POLKIT_ID@.auto-free-memory">
+    <description>Free up memory automatically on a schedule</description>
+    <description xml:lang="es">Liberar memoria automáticamente de forma programada</description>
+    <message>Memory Control wants to free up memory automatically.</message>
+    <message xml:lang="es">Memory Control quiere liberar memoria automáticamente.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@MC_HELPER_PATH@</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">auto-free-memory</annotate>
     <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
   </action>
 </policyconfig>
