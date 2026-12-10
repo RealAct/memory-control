@@ -112,6 +112,14 @@ Qt 6 without DTK: `sudo apt install qt6-base-dev qt6-svg-dev` and add `-DMC_QT6=
 
 ### Debian package
 
+Ready-made packages for **Deepin 23**, **Deepin 25** and **Debian 12** are built by the
+`packages` workflow on every push to `main` (Actions → packages → Artifacts), and attached to a
+GitHub release when a `v*` tag is pushed. Install the one matching your system with
+`sudo apt install ./memory-control_<version>_amd64_<target>.deb`. A package built on one
+distribution generally won't install on another, because library package names differ.
+
+To build one yourself, on the system you want to install it on:
+
 ```sh
 sudo apt install devscripts debhelper
 dpkg-buildpackage -us -uc -b
