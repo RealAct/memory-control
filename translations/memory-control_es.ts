@@ -34,6 +34,10 @@
         <source>Credits</source>
         <translation>Créditos</translation>
     </message>
+    <message>
+        <source>Created by %1 for %2</source>
+        <translation>Creado por %1 para %2</translation>
+    </message>
 </context>
 <context>
     <name>AppRow</name>

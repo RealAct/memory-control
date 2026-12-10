@@ -1,3 +1,16 @@
+memory-control (0.2.2) unstable; urgency=medium
+
+  * Show the live RAM icon on Deepin's dock, which only draws the icon of
+    the app's .desktop file: a per-user launcher copy points at the live
+    gauge while the app runs and is removed when it quits.
+  * Quit cleanly on SIGTERM and SIGHUP (logout).
+  * About: "Created by Eli Linares for Deepin En Español".
+  * Credits: RealAct logo under https://realact.net.
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 21:00:00 +0000
+
 memory-control (0.2.1) unstable; urgency=medium
 
   * Fix "See all" (Ver todas) on the Overview not opening the Apps page.

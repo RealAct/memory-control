@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Eli Linares
 #include "dockicon.h"
 #include "config.h"
+#include "launchericon.h"
 #include "theme.h"
 
 #include <QApplication>
@@ -14,6 +15,8 @@
 DockIcon::DockIcon(QObject *parent)
     : QObject(parent)
 {
+    if (LauncherIcon::wanted())
+        m_launcher = new LauncherIcon(this);
 }
 
 QIcon DockIcon::plainIcon()
@@ -73,6 +76,8 @@ void DockIcon::setDynamic(bool dynamic)
 {
     m_dynamic = dynamic;
     m_lastPercent = -1;
+    if (m_launcher)
+        m_launcher->setEnabled(dynamic);
     apply();
     sendLauncherEntry();
 }
@@ -84,6 +89,8 @@ void DockIcon::update(double usedFraction)
     if (pct == m_lastPercent)
         return; // nothing visible changed: skip the repaint and the X/D-Bus round trips
     m_lastPercent = pct;
+    if (m_launcher)
+        m_launcher->setPercent(pct);
     apply();
     sendLauncherEntry();
 }

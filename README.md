@@ -18,6 +18,10 @@ from a clean, Deepin-style window, the system tray, or a live gauge right on the
   with an optional notification each time (Options → Automatic cleanup).
 - **Live dock icon**: the dock icon can show current RAM usage as a gauge that turns orange
   and red as memory fills up, or the plain app icon (Options → Dock icon).
+  Deepin's dock only draws the icon named in the app's launcher file, so on Deepin the app
+  writes a per-user copy of that file (`~/.local/share/applications/io.github.realact.MemoryControl.desktop`)
+  pointing at the live gauge, at most every 15 seconds. The copy is removed when the app quits or
+  the plain icon is chosen, and a launcher file you made yourself is never touched.
 - **System tray**: current usage at a glance, plus Open, Free Up Memory, Clean Junk Files,
   Options, About and Quit.
 - **Alerts**: a desktop notification, with a Free Up Memory button, when usage stays above a

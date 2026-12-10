@@ -25,6 +25,11 @@
   <url type="contact">https://realact.net</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-12-10">
+      <description>
+        <p>The live RAM icon now shows on Deepin's dock. The About window credits Deepin En Español and the Credits tab shows the RealAct logo.</p>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-10">
       <description>
         <p>Fixes the See all button on the Overview, polishes the About window and the sidebar icons.</p>

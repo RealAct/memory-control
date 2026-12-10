@@ -12,5 +12,7 @@
     <file alias="duplicates.svg">icons/duplicates.svg</file>
     <file alias="leftovers.svg">icons/leftovers.svg</file>
     <file alias="app-generic.svg">icons/app-generic.svg</file>
+    <file alias="spider-logo.png">icons/spider-logo.png</file>
+    <file alias="spider-logo-dark.png">icons/spider-logo-dark.png</file>
   </qresource>
 </RCC>
