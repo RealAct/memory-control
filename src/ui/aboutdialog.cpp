@@ -78,6 +78,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     icon->setFixedSize(96, 96);
     icon->setScaledContents(true);
     lay->addWidget(icon, 0, Qt::AlignHCenter);
+    lay->addSpacing(12);
     lay->addWidget(centered(makeLabel(tr("Memory Control"), 1.6, true)));
     lay->addWidget(centered(makeLabel(tr("Version %1").arg(QStringLiteral(MC_VERSION)), 1.0, false, true)));
     lay->addSpacing(8);
@@ -104,7 +105,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     const qreal dpr = devicePixelRatioF();
     QPixmap logo(Theme::instance()->isDark() ? QStringLiteral(":/icons/spider-logo.png")
                                              : QStringLiteral(":/icons/spider-logo-dark.png"));
-    logo = logo.scaledToHeight(qRound(120 * dpr), Qt::SmoothTransformation);
+    logo = logo.scaledToHeight(qRound(88 * dpr), Qt::SmoothTransformation);
     logo.setDevicePixelRatio(dpr);
     auto *logoLabel = new QLabel;
     logoLabel->setPixmap(logo);
