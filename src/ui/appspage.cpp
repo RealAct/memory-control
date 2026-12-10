@@ -45,13 +45,11 @@ AppsPage::AppsPage(MemoryMonitor *monitor, QWidget *parent)
     lay->setContentsMargins(0, 0, 0, 0);
     lay->setSpacing(12);
 
+    // Title on its own line, so long translations never collide with the controls.
+    lay->addWidget(makeLabel(tr("Apps by memory"), 1.45, true));
     auto *head = new QHBoxLayout;
-    auto *titles = new QVBoxLayout;
-    titles->setSpacing(2);
-    titles->addWidget(makeLabel(tr("Apps by memory"), 1.45, true));
     m_summary = makeLabel(QString(), 0.95, false, true);
-    titles->addWidget(m_summary);
-    head->addLayout(titles);
+    head->addWidget(m_summary);
     head->addStretch();
     m_mineOnly = new QCheckBox(tr("Only my apps"));
     m_mineOnly->setChecked(true);

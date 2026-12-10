@@ -6,14 +6,17 @@
 #include "dockicon.h"
 #include "widgets.h"
 
+#include <QButtonGroup>
+#include <QHBoxLayout>
 #include <QLabel>
-#include <QTabWidget>
+#include <QStackedWidget>
 #include <QVBoxLayout>
 
 namespace {
-QLabel *link(const QString &url, const QString &text = QString())
+QLabel *link(const QString &url)
 {
-    auto *l = new QLabel(QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), (text.isEmpty() ? url : text).toHtmlEscaped()));
+    auto *l = new QLabel(QStringLiteral("<a href=\"%1\">%1</a>").arg(url.toHtmlEscaped()));
+    l->setTextFormat(Qt::RichText);
     l->setOpenExternalLinks(true);
     l->setTextInteractionFlags(Qt::TextBrowserInteraction);
     l->setAlignment(Qt::AlignCenter);
@@ -33,53 +36,67 @@ AboutDialog::AboutDialog(QWidget *parent)
 {
     setWindowTitle(tr("About Memory Control"));
     setWindowIcon(DockIcon::plainIcon());
-    setFixedWidth(420);
+    setFixedWidth(440);
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(20, 16, 20, 20);
-    auto *tabs = new QTabWidget;
-    tabs->setDocumentMode(true);
-    root->addWidget(tabs);
+    root->setContentsMargins(24, 16, 24, 24);
+    root->setSpacing(12);
+    // Grow to fit the content: never squeeze the icon or wrapped text.
+    root->setSizeConstraint(QLayout::SetMinimumSize);
+
+    // ---- Centered segmented switch ----
+    auto *switchRow = new QHBoxLayout;
+    switchRow->setSpacing(8);
+    auto *aboutBtn = new PillButton(tr("About"));
+    auto *creditsBtn = new PillButton(tr("Credits"));
+    auto *group = new QButtonGroup(this);
+    for (PillButton *b : {aboutBtn, creditsBtn}) {
+        b->setCheckable(true);
+        b->setMinimumWidth(110);
+        group->addButton(b);
+    }
+    aboutBtn->setChecked(true);
+    switchRow->addStretch();
+    switchRow->addWidget(aboutBtn);
+    switchRow->addWidget(creditsBtn);
+    switchRow->addStretch();
+    root->addLayout(switchRow);
+
+    auto *pages = new QStackedWidget;
+    root->addWidget(pages);
+    connect(aboutBtn, &QAbstractButton::clicked, pages, [pages] { pages->setCurrentIndex(0); });
+    connect(creditsBtn, &QAbstractButton::clicked, pages, [pages] { pages->setCurrentIndex(1); });
 
     // ---- About ----
     auto *about = new QWidget;
     auto *lay = new QVBoxLayout(about);
-    lay->setContentsMargins(12, 18, 12, 12);
+    lay->setContentsMargins(0, 8, 0, 0);
     lay->setSpacing(8);
     auto *icon = new QLabel;
     icon->setPixmap(DockIcon::plainIcon().pixmap(96, 96));
-    icon->setAlignment(Qt::AlignCenter);
-    lay->addWidget(icon);
+    icon->setFixedSize(96, 96);
+    icon->setScaledContents(true);
+    lay->addWidget(icon, 0, Qt::AlignHCenter);
     lay->addWidget(centered(makeLabel(tr("Memory Control"), 1.6, true)));
     lay->addWidget(centered(makeLabel(tr("Version %1").arg(QStringLiteral(MC_VERSION)), 1.0, false, true)));
     lay->addSpacing(8);
     lay->addWidget(centered(makeLabel(tr("Keep an eye on your RAM, see which apps use it and free it up when you need to. "
                                          "Made for Deepin and other Debian-based desktops."))));
     lay->addSpacing(8);
-    {
-        const QString url = QString::fromUtf8(MC_COMMUNITY_URL);
-        auto *by = centered(makeLabel(tr("Created by %1 for %2")
-                                          .arg(QStringLiteral(MC_AUTHOR),
-                                               QStringLiteral("<a href=\"%1\">%1</a>").arg(url.toHtmlEscaped()))));
-        by->setTextFormat(Qt::RichText);
-        by->setOpenExternalLinks(true);
-        by->setTextInteractionFlags(Qt::TextBrowserInteraction);
-        lay->addWidget(by);
-    }
+    lay->addWidget(centered(makeLabel(tr("Created by %1").arg(QStringLiteral(MC_AUTHOR)))));
+    lay->addWidget(link(QString::fromUtf8(MC_COMMUNITY_URL)));
     lay->addSpacing(8);
-    lay->addWidget(link(QStringLiteral("https://github.com/RealAct/memory-control"), tr("Project page")));
     lay->addWidget(centered(makeLabel(tr("Licensed under the GNU GPL, version 3 or later."), 0.9, false, true)));
-    lay->addStretch();
-    tabs->addTab(about, tr("About"));
+    pages->addWidget(about);
 
     // ---- Credits ----
     auto *credits = new QWidget;
     auto *cl = new QVBoxLayout(credits);
-    cl->setContentsMargins(12, 18, 12, 12);
+    cl->setContentsMargins(0, 8, 0, 0);
     cl->setSpacing(8);
     cl->addStretch();
     cl->addWidget(centered(makeLabel(tr("Created by %1").arg(QStringLiteral(MC_AUTHOR)), 1.2, true)));
     cl->addSpacing(12);
     cl->addWidget(link(QStringLiteral(MC_AUTHOR_URL)));
     cl->addStretch();
-    tabs->addTab(credits, tr("Credits"));
+    pages->addWidget(credits);
 }

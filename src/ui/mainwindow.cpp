@@ -99,7 +99,6 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
 
     // ---- Sidebar ----
     auto *side = new Sidebar;
-    side->setFixedWidth(200);
     auto *sv = new QVBoxLayout(side);
     sv->setContentsMargins(12, 18, 12, 16);
     sv->setSpacing(4);
@@ -127,6 +126,12 @@ MainWindow::MainWindow(MemoryMonitor *monitor, QWidget *parent)
     about->setCheckable(false);
     connect(about, &QAbstractButton::clicked, this, &MainWindow::aboutRequested);
     sv->addWidget(about);
+    // Wide enough for the longest entry in the current language and font size.
+    int sideW = 200;
+    for (QWidget *w : side->findChildren<QWidget *>())
+        if (qobject_cast<SidebarButton *>(w) || qobject_cast<QLabel *>(w))
+            sideW = qMax(sideW, w->sizeHint().width() + 24 + (qobject_cast<QLabel *>(w) ? 40 : 0));
+    side->setFixedWidth(qMin(sideW, 280));
     h->addWidget(side);
 
     // ---- Pages ----

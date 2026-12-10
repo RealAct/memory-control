@@ -85,7 +85,9 @@ class LegendRow : public QWidget
 public:
     LegendRow(const QString &label, QWidget *parent = nullptr);
     void setValue(const QString &value, const QColor &dot);
+    void setLabel(const QString &label);
     QSize sizeHint() const override;
+    QSize minimumSizeHint() const override; // never squeezed into overlapping its neighbours
 protected:
     void paintEvent(QPaintEvent *) override;
 private:
@@ -119,7 +121,7 @@ class SidebarButton : public QAbstractButton
     Q_OBJECT
 public:
     SidebarButton(const QString &iconResource, const QString &text, QWidget *parent = nullptr);
-    QSize sizeHint() const override { return {160, 40}; }
+    QSize sizeHint() const override;
 protected:
     void paintEvent(QPaintEvent *) override;
     void enterEvent(EnterEvent *) override;
