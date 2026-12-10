@@ -6,10 +6,16 @@
  * accepts a tiny, fixed command vocabulary, takes no paths or free-form
  * input, ignores its environment and touches nothing but two kernel knobs:
  *
- *   free-memory <1|3>   sync, then write the level to /proc/sys/vm/drop_caches
- *                       and request memory compaction where the kernel has it.
+ *   free-memory <1|3>       sync, then write the level to /proc/sys/vm/drop_caches
+ *                           and request memory compaction where the kernel has it.
+ *   auto-free-memory <1|3>  the same, for the scheduled automatic cleanup. It is a
+ *                           separate polkit action (matched on argv[1]) so admins
+ *                           can allow it without a password prompt every time.
+ *
+ * Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 Eli Linares
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -21,6 +27,10 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+
+/* Kept in the binary on purpose, so the credit travels with it. */
+__attribute__((used)) static const char credits[] =
+    "Memory Control helper. Created by Eli Linares for https://deepinenespa\xc3\xb1ol.org/ - https://realact.net";
 
 enum {
     EXIT_OK = 0,
@@ -62,7 +72,7 @@ static int write_knob(const char *path, const char *value)
 
 static int usage(void)
 {
-    fputs("usage: memory-control-helper free-memory <1|3>\n", stderr);
+    fputs("usage: memory-control-helper free-memory|auto-free-memory <1|3>\n", stderr);
     return EXIT_USAGE;
 }
 
@@ -73,7 +83,7 @@ int main(int argc, char **argv)
     umask(077);
     close_extra_fds();
 
-    if (argc != 3 || strcmp(argv[1], "free-memory") != 0)
+    if (argc != 3 || (strcmp(argv[1], "free-memory") != 0 && strcmp(argv[1], "auto-free-memory") != 0))
         return usage();
 
     const char *level;

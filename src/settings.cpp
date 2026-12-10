@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "settings.h"
 
 Settings::Settings(QObject *parent)
@@ -55,3 +56,22 @@ QString Settings::sisterAppCommand() const
     return v.isEmpty() ? defaultSisterApp() : v;
 }
 void Settings::setSisterAppCommand(const QString &v) { m_s.setValue(QStringLiteral("disk/app"), v.trimmed()); emit changed(); }
+
+bool Settings::autoFree() const { return m_s.value(QStringLiteral("autofree/enabled"), false).toBool(); }
+void Settings::setAutoFree(bool v) { m_s.setValue(QStringLiteral("autofree/enabled"), v); emit changed(); }
+
+int Settings::autoFreeMinutes() const
+{
+    const int v = m_s.value(QStringLiteral("autofree/minutes"), 10).toInt();
+    return autoFreeChoices().contains(v) ? v : 10;
+}
+void Settings::setAutoFreeMinutes(int v)
+{
+    if (!autoFreeChoices().contains(v))
+        return;
+    m_s.setValue(QStringLiteral("autofree/minutes"), v);
+    emit changed();
+}
+
+bool Settings::notifyOnFree() const { return m_s.value(QStringLiteral("autofree/notify"), true).toBool(); }
+void Settings::setNotifyOnFree(bool v) { m_s.setValue(QStringLiteral("autofree/notify"), v); emit changed(); }

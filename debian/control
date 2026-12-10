@@ -1,7 +1,7 @@
 Source: memory-control
 Section: utils
 Priority: optional
-Maintainer: Eli <noreply@users.noreply.github.com>
+Maintainer: Eli Linares <noreply@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
                cmake,
                pkgconf | pkg-config,
@@ -26,3 +26,5 @@ Description: RAM monitor and control for Deepin and Debian-based desktops
  .
  Freeing memory goes through a small helper that only runs through pkexec
  and polkit; the app itself never runs as root.
+ .
+ Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net

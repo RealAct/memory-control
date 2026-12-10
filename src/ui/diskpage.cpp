@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "diskpage.h"
 #include "core/format.h"
 #include "theme.h"
@@ -91,12 +92,20 @@ void DiskPage::setSisterAppInstalled(bool installed, const QString &command)
 
 void DiskPage::refresh()
 {
-    while (QLayoutItem *it = m_volumes->takeAt(0)) {
-        delete it->widget();
-        delete it->layout();
-        delete it;
+    // Rebuild the volume list inside a fresh container. (Taking items out of the
+    // layout one by one and deleting them is easy to get wrong: a nested layout
+    // item *is* its layout, and deleting both crashed the app.)
+    if (m_volumesHost) {
+        m_volumes->removeWidget(m_volumesHost);
+        m_volumesHost->hide();
+        m_volumesHost->deleteLater();
     }
-    m_volumes->addWidget(makeLabel(tr("Storage"), 1.1, true));
+    m_volumesHost = new QWidget;
+    auto *vl = new QVBoxLayout(m_volumesHost);
+    vl->setContentsMargins(0, 0, 0, 0);
+    vl->setSpacing(8);
+    m_volumes->addWidget(m_volumesHost);
+    vl->addWidget(makeLabel(tr("Storage"), 1.1, true));
 
     QList<QStorageInfo> vols{QStorageInfo::root()};
     const QStorageInfo home(QDir::homePath());
@@ -115,9 +124,9 @@ void DiskPage::refresh()
         row->addWidget(makeLabel(name));
         row->addStretch();
         row->addWidget(makeLabel(tr("%1 free of %2").arg(Format::kib(avail), Format::kib(total)), 1.0, false, true));
-        m_volumes->addLayout(row);
+        vl->addLayout(row);
         auto *bar = new UsageBar;
         bar->setFraction(f, f > 0.9 ? t->bad() : (f > 0.75 ? t->warn() : t->accent()));
-        m_volumes->addWidget(bar);
+        vl->addWidget(bar);
     }
 }

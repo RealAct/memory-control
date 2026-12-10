@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "overviewpage.h"
 #include "core/format.h"
 #include "memorymonitor.h"

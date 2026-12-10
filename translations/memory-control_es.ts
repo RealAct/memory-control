@@ -26,6 +26,22 @@
         <source>Licensed under the GNU GPL, version 3 or later.</source>
         <translation>Con licencia GNU GPL, versión 3 o posterior.</translation>
     </message>
+    <message>
+        <source>Created by %1 for %2</source>
+        <translation>Creado por %1 para %2</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Acerca de</translation>
+    </message>
+    <message>
+        <source>Created by %1</source>
+        <translation>Creado por %1</translation>
+    </message>
+    <message>
+        <source>Credits</source>
+        <translation>Créditos</translation>
+    </message>
 </context>
 <context>
     <name>AppRow</name>
@@ -154,6 +170,26 @@
     <message>
         <source>Could not start “%1”.</source>
         <translation>No se pudo iniciar «%1».</translation>
+    </message>
+    <message>
+        <source>Freed automatically. %1 of memory was released.</source>
+        <translation>Liberada automáticamente. Se liberaron %1 de memoria.</translation>
+    </message>
+    <message>
+        <source>Memory freed automatically</source>
+        <translation>Memoria liberada automáticamente</translation>
+    </message>
+    <message>
+        <source>%1 of memory was released.</source>
+        <translation>Se liberaron %1 de memoria.</translation>
+    </message>
+    <message>
+        <source>Automatic memory cleanup turned off</source>
+        <translation>Limpieza automática de memoria desactivada</translation>
+    </message>
+    <message>
+        <source>Your account is not allowed to free memory automatically. It needs to be an administrator (sudo group).</source>
+        <translation>Tu cuenta no tiene permiso para liberar memoria automáticamente. Debe ser de administrador (grupo sudo).</translation>
     </message>
 </context>
 <context>
@@ -365,6 +401,30 @@
     <message>
         <source>Found: %1</source>
         <translation>Encontrado: %1</translation>
+    </message>
+    <message>
+        <source>Free up memory automatically every</source>
+        <translation>Liberar memoria automáticamente cada</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minuto</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 minutos</translation>
+    </message>
+    <message>
+        <source>Send a notification each time memory is freed</source>
+        <translation>Enviar una notificación cada vez que se libere memoria</translation>
+    </message>
+    <message>
+        <source>Runs in the background without asking for your password. Your account needs to be an administrator (sudo group).</source>
+        <translation>Se ejecuta en segundo plano sin pedir tu contraseña. Tu cuenta debe ser de administrador (grupo sudo).</translation>
+    </message>
+    <message>
+        <source>Automatic cleanup</source>
+        <translation>Limpieza automática</translation>
     </message>
 </context>
 <context>

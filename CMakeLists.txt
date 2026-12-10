@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(memory-control VERSION 0.1.0 LANGUAGES C CXX
+project(memory-control VERSION 0.2.0 LANGUAGES C CXX
         DESCRIPTION "Lightweight RAM monitor and control app for Deepin and Debian-based desktops")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -133,6 +133,9 @@ install(TARGETS memory-control-helper RUNTIME DESTINATION ${MC_HELPER_DIR}
 configure_file(data/${MC_POLKIT_ID}.policy.in ${CMAKE_CURRENT_BINARY_DIR}/${MC_POLKIT_ID}.policy @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${MC_POLKIT_ID}.policy
         DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
+configure_file(data/${MC_POLKIT_ID}.rules.in ${CMAKE_CURRENT_BINARY_DIR}/50-${MC_POLKIT_ID}.rules @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/50-${MC_POLKIT_ID}.rules
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d)
 install(FILES data/${MC_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/memory-control.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 install(FILES data/${MC_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)

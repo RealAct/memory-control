@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Eli Linares
 #include "core/format.h"
 #include "core/meminfo.h"
 #include "core/processscanner.h"
