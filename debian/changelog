@@ -1,0 +1,6 @@
+memory-control (0.1.0) unstable; urgency=medium
+
+  * First release: memory overview, apps by memory, free up memory through
+    pkexec, tray icon, live dock icon, alerts and disk cleanup shortcuts.
+
+ -- Eli <noreply@users.noreply.github.com>  Thu, 10 Dec 2026 12:00:00 +0000

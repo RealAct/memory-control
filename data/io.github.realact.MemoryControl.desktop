@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Memory Control
+GenericName=RAM Monitor
+Comment=Monitor your memory, see which apps use it and free it up
+Exec=memory-control
+Icon=io.github.realact.MemoryControl
+Terminal=false
+Categories=System;Monitor;Qt;
+Keywords=RAM;memory;cleaner;monitor;swap;free;
+StartupNotify=true
+StartupWMClass=memory-control
+SingleMainWindow=true
+X-Deepin-Vendor=user-custom

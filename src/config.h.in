@@ -1,0 +1,5 @@
+#pragma once
+#define MC_VERSION      "@PROJECT_VERSION@"
+#define MC_APP_ID       "@MC_APP_ID@"
+#define MC_POLKIT_ID    "@MC_POLKIT_ID@"
+#define MC_HELPER_PATH  "@MC_HELPER_PATH@"
