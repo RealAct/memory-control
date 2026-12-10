@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(memory-control VERSION 0.2.1 LANGUAGES C CXX
+project(memory-control VERSION 0.2.2 LANGUAGES C CXX
         DESCRIPTION "Lightweight RAM monitor and control app for Deepin and Debian-based desktops")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -96,6 +96,7 @@ add_executable(memory-control
   src/settings.cpp src/settings.h
   src/theme.cpp src/theme.h
   src/dockicon.cpp src/dockicon.h
+  src/launchericon.cpp src/launchericon.h
   src/privileged.cpp src/privileged.h
   src/sisterapp.cpp src/sisterapp.h
   src/notifier.cpp src/notifier.h

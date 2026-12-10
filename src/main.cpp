@@ -11,9 +11,41 @@
 #include <QDBusMessage>
 #include <QLibraryInfo>
 #include <QLocale>
+#include <QSocketNotifier>
 #include <QTranslator>
+#include <csignal>
 #include <cstdio>
+#include <fcntl.h>
 #include <unistd.h>
+
+namespace {
+// SIGTERM/SIGHUP (logout, systemctl stop) end the event loop normally, so the
+// app cleans up after itself, e.g. removes its live launcher icon.
+int g_sigPipe[2] = {-1, -1};
+void onQuitSignal(int)
+{
+    const char c = 1;
+    ssize_t r = ::write(g_sigPipe[1], &c, 1);
+    (void)r;
+}
+void installQuitSignals()
+{
+    if (::pipe2(g_sigPipe, O_CLOEXEC | O_NONBLOCK) != 0)
+        return;
+    auto *n = new QSocketNotifier(g_sigPipe[0], QSocketNotifier::Read, qApp);
+    QObject::connect(n, &QSocketNotifier::activated, qApp, [] {
+        char buf[16];
+        while (::read(g_sigPipe[0], buf, sizeof buf) > 0) {}
+        QCoreApplication::quit();
+    });
+    struct sigaction sa = {};
+    sa.sa_handler = onQuitSignal;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_RESTART;
+    sigaction(SIGTERM, &sa, nullptr);
+    sigaction(SIGHUP, &sa, nullptr);
+}
+} // namespace
 
 #ifdef MC_WITH_DTK
 #include <DApplication>
@@ -108,5 +140,6 @@ int main(int argc, char *argv[])
     if (bus.isConnected())
         bus.registerObject(QString::fromLatin1(kObjectPath), &controller, QDBusConnection::ExportScriptableSlots);
     controller.start(parser.isSet(background));
+    installQuitSignals();
     return app.exec();
 }
