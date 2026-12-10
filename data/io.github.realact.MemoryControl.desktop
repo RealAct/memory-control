@@ -2,12 +2,15 @@
 Type=Application
 Name=Memory Control
 GenericName=RAM Monitor
+GenericName[es]=Monitor de RAM
 Comment=Monitor your memory, see which apps use it and free it up
+Comment[es]=Supervisa tu memoria, mira qué aplicaciones la usan y libérala
 Exec=memory-control
 Icon=io.github.realact.MemoryControl
 Terminal=false
 Categories=System;Monitor;Qt;
 Keywords=RAM;memory;cleaner;monitor;swap;free;
+Keywords[es]=RAM;memoria;limpiador;monitor;swap;liberar;
 StartupNotify=true
 StartupWMClass=memory-control
 SingleMainWindow=true

@@ -7,6 +7,9 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QTranslator>
 #include <cstdio>
 #include <unistd.h>
 
@@ -49,6 +52,18 @@ int main(int argc, char *argv[])
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
 #endif
     App app(argc, argv);
+
+    // Follow the system language (Spanish today; add translations/*.ts for more).
+    QTranslator qtTr, appTr;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    const QString qtTrDir = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
+#else
+    const QString qtTrDir = QLibraryInfo::location(QLibraryInfo::TranslationsPath);
+#endif
+    if (qtTr.load(QLocale(), QStringLiteral("qtbase"), QStringLiteral("_"), qtTrDir))
+        App::installTranslator(&qtTr);
+    if (appTr.load(QLocale(), QStringLiteral("memory-control"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        App::installTranslator(&appTr);
     App::setApplicationName(QStringLiteral("memory-control"));
     App::setApplicationDisplayName(QObject::tr("Memory Control"));
     App::setApplicationVersion(QStringLiteral(MC_VERSION));

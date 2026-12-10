@@ -7,6 +7,8 @@ Build-Depends: debhelper-compat (= 13),
                pkgconf | pkg-config,
                qtbase5-dev,
                libqt5svg5-dev,
+               qttools5-dev,
+               qttools5-dev-tools,
                libdtkwidget-dev
 Standards-Version: 4.6.2
 Homepage: https://github.com/RealAct/memory-control
@@ -16,7 +18,7 @@ Rules-Requires-Root: no
 Package: memory-control
 Architecture: linux-any
 Depends: ${shlibs:Depends}, ${misc:Depends}, pkexec | policykit-1
-Recommends: polkitd | policykit-1
+Recommends: polkitd | policykit-1, qttranslations5-l10n
 Description: RAM monitor and control for Deepin and Debian-based desktops
  Memory Control shows how your RAM is used, which apps use the most of it,
  and frees up memory in one click. It sits in the system tray and can show

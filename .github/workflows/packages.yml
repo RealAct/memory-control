@@ -35,7 +35,7 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential devscripts debhelper cmake pkgconf \
-            qtbase5-dev libqt5svg5-dev libdtkwidget-dev
+            qtbase5-dev libqt5svg5-dev qttools5-dev qttools5-dev-tools libdtkwidget-dev
       - name: Build package
         run: dpkg-buildpackage -us -uc -b
       - name: Show package metadata
