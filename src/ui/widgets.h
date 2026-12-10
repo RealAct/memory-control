@@ -105,6 +105,7 @@ public:
     PillButton(const QString &text, Kind kind = Secondary, QWidget *parent = nullptr);
     void setBusy(bool busy);
     QSize sizeHint() const override;
+    QSize minimumSizeHint() const override { return sizeHint(); } // never squash the label
 protected:
     void paintEvent(QPaintEvent *) override;
     void enterEvent(EnterEvent *) override;

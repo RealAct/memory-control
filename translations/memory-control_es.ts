@@ -521,6 +521,18 @@
         <source>Waiting for authorization…</source>
         <translation>Esperando autorización…</translation>
     </message>
+    <message>
+        <source>Usable</source>
+        <translation>Utilizable</translation>
+    </message>
+    <message>
+        <source>Memory the system can use: the installed RAM minus what the firmware, the kernel and built-in graphics reserve at startup.</source>
+        <translation>Memoria que el sistema puede usar: la RAM instalada menos lo que el firmware, el kernel y los gráficos integrados reservan al arrancar.</translation>
+    </message>
+    <message>
+        <source>Total size of the memory modules in this computer.</source>
+        <translation>Tamaño total de los módulos de memoria de este equipo.</translation>
+    </message>
 </context>
 <context>
     <name>PillButton</name>

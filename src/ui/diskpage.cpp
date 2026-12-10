@@ -25,6 +25,7 @@ QWidget *toolTile(const QString &icon, const QString &title, const QString &desc
         iconLabel->setPixmap(tintedIcon(icon, Theme::instance()->accent()).pixmap(28, 28));
     };
     setIcon();
+    iconLabel->setFixedSize(28, 28); // keep the whole icon even when the window is short
     QObject::connect(Theme::instance(), &Theme::changed, iconLabel, setIcon);
     lay->addWidget(iconLabel);
     lay->addWidget(makeLabel(title, 1.1, true));
