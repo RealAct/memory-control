@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.realact.MemoryControl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Memory Control</name>
+  <summary>Monitor your RAM and free it up</summary>
+  <description>
+    <p>Memory Control shows how your RAM is used, which apps use the most of it, and lets you free up memory in one click.
+    It lives in the system tray and can show live RAM usage right on its dock icon.</p>
+    <ul>
+      <li>Live memory gauge with app memory, cache, free memory, swap and memory pressure</li>
+      <li>Apps ranked by memory, with Quit and Force Quit</li>
+      <li>One-click memory release through a minimal, polkit-guarded helper</li>
+      <li>Alerts when memory use crosses a threshold you choose</li>
+      <li>Shortcuts into the companion disk cleanup app</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.realact.MemoryControl.desktop</launchable>
+  <url type="homepage">https://github.com/RealAct/memory-control</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-10"/>
+  </releases>
+</component>

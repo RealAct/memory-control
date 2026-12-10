@@ -1,0 +1,26 @@
+Source: memory-control
+Section: utils
+Priority: optional
+Maintainer: Eli <noreply@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkgconf | pkg-config,
+               qtbase5-dev,
+               libqt5svg5-dev,
+               libdtkwidget-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/RealAct/memory-control
+Vcs-Git: https://github.com/RealAct/memory-control.git
+Rules-Requires-Root: no
+
+Package: memory-control
+Architecture: linux-any
+Depends: ${shlibs:Depends}, ${misc:Depends}, pkexec | policykit-1
+Recommends: polkitd | policykit-1
+Description: RAM monitor and control for Deepin and Debian-based desktops
+ Memory Control shows how your RAM is used, which apps use the most of it,
+ and frees up memory in one click. It sits in the system tray and can show
+ live RAM usage on its dock icon.
+ .
+ Freeing memory goes through a small helper that only runs through pkexec
+ and polkit; the app itself never runs as root.

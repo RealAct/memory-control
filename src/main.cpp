@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "config.h"
+#include "controller.h"
+#include "dockicon.h"
+
+#include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <cstdio>
+#include <unistd.h>
+
+#ifdef MC_WITH_DTK
+#include <DApplication>
+DWIDGET_USE_NAMESPACE
+class App : public DApplication
+{
+public:
+    App(int &argc, char **argv) : DApplication(argc, argv) {}
+    Controller *controller = nullptr;
+protected:
+    // Route DTK's titlebar menu entries to our own dialogs and quit path.
+    void handleAboutAction() override { if (controller) controller->showAbout(); }
+    void handleQuitAction() override { if (controller) controller->quit(); }
+};
+#else
+#include <QApplication>
+class App : public QApplication
+{
+public:
+    App(int &argc, char **argv) : QApplication(argc, argv) {}
+    Controller *controller = nullptr;
+};
+#endif
+
+static const char *kObjectPath = "/io/github/realact/MemoryControl";
+
+int main(int argc, char *argv[])
+{
+    // A desktop monitor has no business running as root; the one privileged step
+    // goes through pkexec and a separate, minimal helper.
+    if (geteuid() == 0) {
+        std::fputs("memory-control: refusing to run as root. Start it as your normal user.\n", stderr);
+        return 1;
+    }
+
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+#endif
+    App app(argc, argv);
+    App::setApplicationName(QStringLiteral("memory-control"));
+    App::setApplicationDisplayName(QObject::tr("Memory Control"));
+    App::setApplicationVersion(QStringLiteral(MC_VERSION));
+    App::setOrganizationName(QStringLiteral("memory-control"));
+    App::setDesktopFileName(QStringLiteral(MC_APP_ID));
+    App::setWindowIcon(DockIcon::plainIcon());
+    App::setQuitOnLastWindowClosed(false);
+#ifdef MC_WITH_DTK
+    app.setProductName(QObject::tr("Memory Control"));
+    app.setProductIcon(DockIcon::plainIcon());
+    app.setApplicationDescription(QObject::tr("Monitor and free up your RAM."));
+    app.loadTranslator();
+#endif
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(QObject::tr("RAM monitor and control for Deepin and Debian-based desktops."));
+    parser.addHelpOption();
+    parser.addVersionOption();
+    QCommandLineOption background(QStringLiteral("background"),
+                                  QObject::tr("Start in the system tray without opening the window."));
+    parser.addOption(background);
+    parser.process(app);
+
+    // Single instance over the session bus: a second launch just raises the first.
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (bus.isConnected() && !bus.registerService(QStringLiteral(MC_APP_ID))) {
+        if (!parser.isSet(background)) {
+            QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral(MC_APP_ID), QString::fromLatin1(kObjectPath),
+                                                            QStringLiteral(MC_APP_ID), QStringLiteral("Activate"));
+            bus.call(m, QDBus::Block, 2000);
+        }
+        return 0;
+    }
+
+    Controller controller;
+    app.controller = &controller;
+    if (bus.isConnected())
+        bus.registerObject(QString::fromLatin1(kObjectPath), &controller, QDBusConnection::ExportScriptableSlots);
+    controller.start(parser.isSet(background));
+    return app.exec();
+}

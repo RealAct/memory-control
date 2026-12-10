@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Memory Control</vendor>
+  <vendor_url>https://github.com/RealAct/memory-control</vendor_url>
+  <icon_name>io.github.realact.MemoryControl</icon_name>
+  <action id="@MC_POLKIT_ID@.free-memory">
+    <description>Free up memory by dropping kernel caches</description>
+    <message>Memory Control needs your permission to free up memory.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@MC_HELPER_PATH@</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

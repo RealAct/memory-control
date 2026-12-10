@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+# Qt 5 is built with reduce-relocations: LTO code generation as PIE breaks its
+# signal/slot pointer identity (crash at startup), so keep LTO off.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+
+%:
+	dh $@ --buildsystem=cmake
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBEXECDIR=libexec -DMC_DTK=AUTO

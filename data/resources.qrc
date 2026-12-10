@@ -1,0 +1,16 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/icons">
+    <file alias="memory-control.svg">icons/memory-control.svg</file>
+    <file alias="nav-overview.svg">icons/nav-overview.svg</file>
+    <file alias="nav-apps.svg">icons/nav-apps.svg</file>
+    <file alias="nav-disk.svg">icons/nav-disk.svg</file>
+    <file alias="nav-options.svg">icons/nav-options.svg</file>
+    <file alias="nav-about.svg">icons/nav-about.svg</file>
+    <file alias="junk.svg">icons/junk.svg</file>
+    <file alias="large.svg">icons/large.svg</file>
+    <file alias="duplicates.svg">icons/duplicates.svg</file>
+    <file alias="leftovers.svg">icons/leftovers.svg</file>
+    <file alias="app-generic.svg">icons/app-generic.svg</file>
+  </qresource>
+</RCC>
