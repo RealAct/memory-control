@@ -114,6 +114,9 @@ The disk cleanup tools open a sister app that will be built separately. Memory C
 The command defaults to `disk-control` and can be changed in Options → Disk cleanup app. Until it
 is installed, the Disk Cleanup page says so and the buttons explain what is missing.
 
+The full contract for whoever builds that app (launch arguments, security, packaging and visual
+style) is in [docs/SISTER-APP.md](docs/SISTER-APP.md).
+
 ## Building
 
 Deepin 23 / Debian 12 / Ubuntu 22.04 or newer:
